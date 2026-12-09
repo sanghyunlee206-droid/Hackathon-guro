@@ -2,14 +2,25 @@
 
 Next.js 16 (App Router, Turbopack) · TypeScript · Tailwind CSS 4 · Prisma 7 (SQLite)
 
+## 현재 상태
+
+- **앱 코드는 DB를 사용하지 않는다.** Vercel에 환경변수 없이 그대로 배포된다.
+- Prisma는 설정만 되어 있다 (스키마, `src/lib/prisma.ts`, 시드). 로컬 SQLite로 실험은 가능하지만
+  **Vercel에서는 SQLite가 동작하지 않으므로**, 배포 환경에서 DB를 쓰려면 호스팅 DB(Postgres 등)로 전환해야 한다.
+
 ## 시작
 
 ```bash
-npm install            # postinstall에서 prisma generate 자동 실행
-cp .env.example .env   # 처음 클론했을 때만
+npm install            # postinstall에서 prisma generate 자동 실행 (DATABASE_URL 불필요)
+npm run dev            # http://localhost:3000
+```
+
+로컬에서 DB를 실험할 때만:
+
+```bash
+cp .env.example .env
 npm run db:migrate     # dev.db 생성 + 마이그레이션 적용
 npm run db:seed        # 샘플 데이터 (선택)
-npm run dev            # http://localhost:3000
 ```
 
 ## 스크립트
@@ -34,12 +45,12 @@ prisma/
   migrations/          # 마이그레이션 이력
 prisma.config.ts       # Prisma 7 설정 (DB URL, 시드 명령)
 src/
-  app/                 # 라우트 (page.tsx: DB 조회/쓰기 예제)
+  app/                 # 라우트
   lib/prisma.ts        # PrismaClient 싱글톤 — 서버 코드에서 import { prisma } from "@/lib/prisma"
   generated/prisma/    # 생성된 클라이언트 (git 제외)
 ```
 
-## 주의할 점
+## DB를 붙일 때 주의할 점
 
 - **DB 조회 컴포넌트에는 `await io()`** (`next/cache`)를 먼저 호출하고 `<Suspense>`로 감싼다.
   `cacheComponents`가 켜져 있고 better-sqlite3가 동기 드라이버라, 빠뜨리면 빌드 시점 데이터가 정적 페이지에 고정된다.
