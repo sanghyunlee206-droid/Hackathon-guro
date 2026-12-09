@@ -6,9 +6,9 @@ Next.js 16 (App Router, Turbopack) · TypeScript · Tailwind CSS 4 · Prisma 7 �
 
 ## 현재 상태
 
-- DB 스키마와 초기 마이그레이션(`prisma/migrations/0_init`)은 준비됨. **Supabase 프로젝트는 아직 연결 전.**
-- 핵심 로직(`src/lib/worship/`)은 완성·테스트됨: 공유 텍스트, 가사→슬라이드, 사용 통계, 자막 PPT, 백업 JSON 파싱.
-- 화면은 아직 DB를 쓰지 않는다. Vercel에 환경변수 없이 배포된다.
+- Supabase 연결·테이블 생성·원본 데이터 이관 완료 (세트 487, 곡 388, 가사 227).
+- P1 화면 구현: 세트 목록·상세·편집, 검색, 곡 라이브러리·가사 편집, 카톡 복사, 자막 PPT.
+- 화면이 DB를 읽으므로 Vercel에 `DATABASE_URL`, `DIRECT_URL`이 있어야 하고, 교회 기록이 보이므로 Vercel Authentication을 켜 둔다.
 
 ## 시작
 

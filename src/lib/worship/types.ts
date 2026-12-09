@@ -47,6 +47,20 @@ export interface WorshipSetData {
 
 export type SongCatalog = Record<string, SongInfo>;
 
+/** 묶음마다 번호를 1부터 다시 매기고, 묶음이 바뀌는 곳에 header를 단다 */
+export function numberItems<T extends { group: string }>(items: readonly T[]): { item: T; num: number; header: string | null }[] {
+  let grp = "본 세트";
+  let num = 0;
+  return items.map((item) => {
+    const header = item.group !== grp ? item.group : null;
+    if (header) {
+      grp = item.group;
+      num = 0;
+    }
+    return { item, num: ++num, header };
+  });
+}
+
 export function songTitle(catalog: SongCatalog, id: string | null | undefined, fallback?: string): string {
   return (id && catalog[id]?.title) || fallback || "(알 수 없는 곡)";
 }

@@ -1,26 +1,99 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
+/* 원본 아티팩트 팔레트: 네이비 한 톤 + 상태 표시용 보조색 */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-bg: #f6f8fc;
+  --color-surface: #ffffff;
+  --color-surface-2: #f0f3fa;
+  --color-ink: #1c2540;
+  --color-muted: #5f6b85;
+  --color-line: #e0e5f0;
+  --color-band: #2c4785;
+  --color-band-2: #3b62ae;
+  --color-band-muted: #cbd7f1;
+  --color-accent: #3155ae;
+  --color-navy: #1b2a5c;
+  --color-chip: #e8edf8;
+  --color-warn: #b0501c;
+  --color-warn-bg: #fdefe5;
+  --color-teal: #1f7a68;
+  --color-teal-bg: #e2f3ef;
+  --color-coral: #b9513a;
+  --color-coral-bg: #fceae4;
+  --color-gold: #8e6a0e;
+  --color-gold-bg: #faf1d8;
+  --color-violet: #5848a8;
+  --color-violet-bg: #ece9fa;
+  --color-hl: #ffd84d;
+  --color-hl-row: #fff4c2;
+  --font-sans: "Pretendard", var(--font-plex-kr), "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, Menlo, Consolas, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html,
+body {
+  height: 100%;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-sans), system-ui, sans-serif;
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* 자막 미리보기 (하단 자막 양식) */
+.lt-slide {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  border-radius: 6px;
+  overflow: hidden;
+  font-family: "Pretendard", var(--font-plex-kr), sans-serif;
+  font-size: 13px;
+}
+.lt-tab {
+  position: absolute;
+  left: 2.9%;
+  top: 68.6%;
+  width: 38%;
+  height: 8.3%;
+  background: linear-gradient(90deg, #05359a, #4a7ee0);
+  border-top-right-radius: 4px;
+  color: #fff;
+  font-size: 0.62em;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  padding-left: 1.4%;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.lt-body {
+  position: absolute;
+  left: 2.9%;
+  top: 76.9%;
+  width: 92.7%;
+  height: 20.3%;
+  background: #f8f8f6;
+  font-size: 0.72em;
+  font-weight: 700;
+  line-height: 1.2;
+  display: flex;
+  align-items: center;
+  padding-left: 1.4%;
+  white-space: pre-line;
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
 }
