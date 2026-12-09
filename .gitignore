@@ -48,3 +48,6 @@ next-env.d.ts
 # sqlite
 *.db
 *.db-journal
+
+# 원본 아티팩트 백업 (교회 기록·가사 — 커밋 금지)
+*_데이터.json

@@ -1,5 +1,6 @@
 // Prisma 7 schema — https://pris.ly/d/prisma-schema
 // 스키마를 바꾼 뒤에는 `npm run db:migrate` 실행
+// 날짜는 타임존 문제를 피하려고 "YYYY-MM-DD" 문자열로 저장한다 (원본 아티팩트와 같은 형식, 사전순 = 날짜순).
 
 generator client {
   provider = "prisma-client"
@@ -7,27 +8,79 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
 }
 
-model User {
-  id        Int      @id @default(autoincrement())
-  email     String   @unique
-  name      String?
-  posts     Post[]
-  createdAt DateTime @default(now())
+/// 곡 라이브러리. id는 원본 아티팩트의 id(s로 시작)를 그대로 쓴다.
+model Song {
+  id         String    @id @default(cuid())
+  title      String
+  aliases    String[]  @default([])
+  hymn       Int?
+  /// "fast" | "slow" | null — 자동 짜기 분류 (null이면 부른 순서로 판단)
+  tempo      String?
+  note       String    @default("")
+  hasLyrics  Boolean   @default(false)
+  /// 원본에서 악보로 자동으로 읽은 가사 (확인 필요 표시)
+  autoLyrics Boolean   @default(false)
+  lyrics     Lyrics?
+  items      SetItem[]
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  @@index([title])
+}
+
+model Lyrics {
+  songId    String   @id
+  song      Song     @relation(fields: [songId], references: [id], onDelete: Cascade)
+  text      String
+  /// "manual" | "score-auto"
+  source    String   @default("manual")
   updatedAt DateTime @updatedAt
 }
 
-model Post {
-  id        Int      @id @default(autoincrement())
-  title     String
-  content   String?
-  published Boolean  @default(false)
-  author    User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
-  authorId  Int
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+/// 예배 세트. id는 원본처럼 날짜 기반("2026-12-07", 같은 날 둘째는 "2026-12-07-2").
+model WorshipSet {
+  id        String    @id
+  /// YYYY-MM-DD
+  date      String
+  /// 목요기도회 | 주일예배 | 얼라인먼트 | 찾아가는 목요기도회 | 기타
+  type      String
+  label     String    @default("")
+  items     SetItem[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
 
-  @@index([authorId])
+  @@index([date])
+}
+
+model SetItem {
+  id       Int        @id @default(autoincrement())
+  setId    String
+  set      WorshipSet @relation(fields: [setId], references: [id], onDelete: Cascade)
+  position Int
+  songId   String?
+  song     Song?      @relation(fields: [songId], references: [id], onDelete: SetNull)
+  /// 저장 당시 제목 (곡이 지워져도 기록이 남도록)
+  title    String
+  /// "E" 또는 키 변경 "E→F"
+  key      String     @default("")
+  /// 본 세트 | 추가 | 말씀 후 찬양 | 파송곡 | 예비곡
+  group    String     @default("본 세트")
+  chorus   Boolean    @default(false)
+  notes    String[]   @default([])
+  hymn     Int?
+  /// 에버노트 원본 표시 (== *** 등)
+  mark     String?
+
+  @@index([setId, position])
+  @@index([songId])
+}
+
+/// 앱 설정 (key: "ppt" → 자막 설정 JSON)
+model Setting {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt
 }
